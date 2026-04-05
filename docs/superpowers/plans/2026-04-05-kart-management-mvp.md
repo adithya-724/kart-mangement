@@ -830,6 +830,8 @@ urlpatterns = [
 
 Modify `kartmgmt/urls.py`: add `path("staff/drivers/", include("drivers.urls"))`.
 
+> **Note:** If you moved auth urls under `/accounts/` in Task 1.4, update `LOGIN_URL = "/accounts/login/"` in `kartmgmt/settings.py` now.
+
 - [ ] **Step 3: Create templates**
 
 ```html
@@ -2404,7 +2406,21 @@ def add_laps(request, pk):
 
 Update `racing/urls.py`: add `path("entry/<int:pk>/laps/", views.add_laps, name="add_laps")`.
 
-Update `_entry_row.html` to include an inline "add laps" textarea form (omitted here for brevity; see `racing:add_laps` wire via HTMX similar to `assign_kart`).
+Update `racing/templates/racing/_entry_row.html` to include an inline lap-entry form in a new cell. Add after the "Best lap" cell:
+
+```html
+<td class="p-2">
+  {% if e.booking.slot.status != 'finalized' %}
+  <form hx-post="{% url 'racing:add_laps' e.pk %}" hx-target="#entry-{{ e.pk }}" hx-swap="outerHTML">
+    {% csrf_token %}
+    <textarea name="laps" rows="2" placeholder="42.18" class="border p-1 rounded text-sm w-24 font-mono"></textarea>
+    <button class="text-sm px-2 py-1 bg-blue-600 text-white rounded">Add</button>
+  </form>
+  {% endif %}
+</td>
+```
+
+Also add a matching `<th class="p-2">Laps</th>` header to `run.html`.
 
 - [ ] **Step 3: Run tests**
 
