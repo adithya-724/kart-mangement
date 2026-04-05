@@ -55,8 +55,9 @@ One deployable unit, one database, no background services in MVP.
 - **MaintenanceLog** *(lightweight)*: `kart` (FK), `date`, `description`, `staff_user` (FK).
 
 ### `sessions` app
-- **SlotTemplate**: `name`, `start_time`, `end_time`, `interval_minutes`, `duration_minutes`, `capacity`, `price`, `days_of_week`, `active`.
+- **SlotTemplate**: `name`, `start_time`, `end_time`, `interval_minutes`, `duration_minutes`, `capacity`, `price`, `days_of_week` (Postgres `ArrayField(IntegerField)`, values 0=Mon..6=Sun), `active`.
 - **Slot**: `date`, `start_time`, `duration_minutes`, `capacity`, `price`, `template` (FK, nullable), `status` (`scheduled` / `running` / `finalized` / `cancelled`).
+- Unique constraint on **Slot**: `(date, start_time)`.
 
 ### `bookings` app
 - **Booking**: `driver` (FK), `slot` (FK), `payment_status` (`unpaid` / `paid` / `refunded`), `amount`, `payment_method` (`cash` / `card` / `other`), `paid_at`, `created_at`, `created_by` (FK → User).
@@ -82,7 +83,7 @@ Kart → (over time) N × SessionEntry
 ### Configure the track (admin, one-time / occasional)
 1. Admin creates Kart records (#1..#N).
 2. Admin creates a SlotTemplate (e.g. every 15 min, 10:00–22:00, capacity 10, ₹500).
-3. A management command (or admin action) generates concrete Slot rows for the next N days.
+3. A Django management command (`generate_slots`) is run (manually or via cron) to generate concrete Slot rows from active templates for the next N days.
 
 ### Book a customer (staff)
 1. Staff searches driver by phone; creates profile if not found (incl. waiver flag/date).
@@ -94,7 +95,7 @@ Kart → (over time) N × SessionEntry
 1. Staff opens the slot's run page.
 2. For each booking: check driver in, assign an available kart from a filtered dropdown.
 3. Race happens on the physical track.
-4. Staff enters lap times per driver (one at a time, or paste-multiple).
+4. Staff enters lap times per driver — either one at a time, or paste-multiple as one lap time per line (decimal seconds, e.g. `42.18`).
 5. System computes `best_lap_ms`, `total_time_ms`, `position` for each entry.
 6. Staff clicks "Finalize Session"; the slot status becomes `finalized` and results are immutable.
 
