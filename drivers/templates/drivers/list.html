@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Drivers</h1>
+<div class="flex gap-4 mb-4">
+  <input type="search" name="q" value="{{ q }}"
+    placeholder="Search name or phone"
+    hx-get="{% url 'drivers:search' %}" hx-trigger="keyup changed delay:200ms"
+    hx-target="#results" class="border p-2 rounded w-full max-w-md">
+  <a href="{% url 'drivers:create' %}" class="px-4 py-2 bg-blue-600 text-white rounded whitespace-nowrap">+ New Driver</a>
+</div>
+<div id="results">{% include "drivers/_search_results.html" %}</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+<table class="min-w-full bg-white">
+  <thead><tr class="text-left"><th class="p-2">Name</th><th class="p-2">Phone</th><th class="p-2">Waiver</th></tr></thead>
+  <tbody>
+  {% for d in drivers %}
+    <tr class="border-t hover:bg-gray-50">
+      <td class="p-2"><a href="{% url 'drivers:profile' d.pk %}" class="text-blue-600 underline">{{ d.name }}</a></td>
+      <td class="p-2">{{ d.phone }}</td>
+      <td class="p-2">{% if d.waiver_signed %}&#10003;{% else %}&mdash;{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="3" class="p-2 text-gray-500">No drivers.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
