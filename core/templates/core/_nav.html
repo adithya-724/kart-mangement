@@ -1,0 +1,9 @@
+<nav class="bg-white border-b">
+  <div class="max-w-6xl mx-auto p-4 flex items-center gap-6">
+    <a href="{% url 'core:dashboard' %}" class="font-bold">Kart MGMT</a>
+    {% url 'drivers:list' as drivers_url %}{% if drivers_url %}<a href="{{ drivers_url }}">Drivers</a>{% endif %}
+    {% url 'karts:list' as karts_url %}{% if karts_url %}<a href="{{ karts_url }}">Karts</a>{% endif %}
+    <span class="ml-auto text-sm">{{ user.username }}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-sm underline">Logout</button></form>
+  </div>
+</nav>
