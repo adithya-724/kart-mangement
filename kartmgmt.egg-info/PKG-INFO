@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: kartmgmt
+Version: 0.1.0
+Requires-Python: >=3.12
+Requires-Dist: django<5.2,>=5.0
+Requires-Dist: psycopg[binary]>=3.1
+Requires-Dist: django-htmx>=1.17
+Requires-Dist: whitenoise>=6.6
+Requires-Dist: python-decouple>=3.8
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: pytest-django>=4.8; extra == "dev"
+Requires-Dist: factory-boy>=3.3; extra == "dev"
+Requires-Dist: ruff>=0.4; extra == "dev"

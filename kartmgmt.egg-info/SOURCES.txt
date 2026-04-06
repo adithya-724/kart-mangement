@@ -1,0 +1,6 @@
+pyproject.toml
+kartmgmt.egg-info/PKG-INFO
+kartmgmt.egg-info/SOURCES.txt
+kartmgmt.egg-info/dependency_links.txt
+kartmgmt.egg-info/requires.txt
+kartmgmt.egg-info/top_level.txt

@@ -1,0 +1,106 @@
+{% extends "core/base.html" %}
+{% block content %}
+<!-- Session Header -->
+<div class="mb-8">
+  <div class="flex items-center justify-between">
+    <div>
+      <div class="flex items-center space-x-3 mb-2">
+        <h1 class="text-3xl font-bold text-slate-900">{{ slot.date|date:"l, F j" }}</h1>
+        <span class="text-3xl font-light text-slate-300">|</span>
+        <span class="text-3xl font-bold text-primary-600">{{ slot.start_time|time:"H:i" }}</span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+          {% if slot.status == 'scheduled' %}bg-slate-100 text-slate-700
+          {% elif slot.status == 'running' %}bg-emerald-100 text-emerald-700
+          {% elif slot.status == 'finalized' %}bg-blue-100 text-blue-700
+          {% else %}bg-red-100 text-red-700{% endif %}">
+          <span class="w-2 h-2 rounded-full mr-2
+            {% if slot.status == 'scheduled' %}bg-slate-400
+            {% elif slot.status == 'running' %}bg-emerald-500 animate-pulse
+            {% elif slot.status == 'finalized' %}bg-blue-500
+            {% else %}bg-red-500{% endif %}"></span>
+          {{ slot.get_status_display }}
+        </span>
+        <span class="text-slate-500">{{ slot.duration_minutes }} minutes</span>
+        <span class="text-slate-400">•</span>
+        <span class="text-slate-500">{{ slot.bookings.count }}/{{ slot.capacity }} drivers</span>
+      </div>
+    </div>
+    
+    {% if slot.status != 'finalized' %}
+      <form method="post" action="{% url 'racing:finalize' slot.pk %}" onsubmit="return confirm('Finalize this session? No more lap edits allowed.');">
+        {% csrf_token %}
+        <button type="submit" class="inline-flex items-center px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition-colors shadow-lg">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Finalize Session
+        </button>
+      </form>
+    {% else %}
+      <span class="inline-flex items-center px-4 py-2 bg-slate-100 text-slate-500 font-medium rounded-xl">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        Session Locked
+      </span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Scoreboard Link -->
+<div class="mb-6 p-4 bg-gradient-to-r from-primary-50 to-primary-100/50 rounded-2xl border border-primary-100">
+  <div class="flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-900">Live Scoreboard</p>
+        <p class="text-sm text-slate-500">Auto-updates every 3 seconds</p>
+      </div>
+    </div>
+    <a href="{% url 'scoreboard:board' slot.pk %}" target="_blank" 
+      class="inline-flex items-center px-4 py-2 bg-white text-primary-700 font-medium rounded-xl hover:bg-primary-50 transition-colors border border-primary-200">
+      Open TV Display
+      <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+      </svg>
+    </a>
+  </div>
+</div>
+
+<!-- Entries Table -->
+{% if entries %}
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <table class="w-full">
+      <thead>
+        <tr class="border-b border-slate-100 bg-slate-50/50">
+          <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Driver</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Kart</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Check-in</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Payment</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Laps</th>
+          <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Best Lap</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for e in entries %}{% include "racing/_entry_row.html" %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="text-center py-16 bg-white rounded-2xl border border-slate-100">
+    <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+      </svg>
+    </div>
+    <h3 class="text-lg font-medium text-slate-900 mb-1">No bookings yet</h3>
+    <p class="text-slate-500">Book drivers to this slot to start the session.</p>
+  </div>
+{% endif %}
+{% endblock %}

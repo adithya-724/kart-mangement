@@ -1,8 +1,7 @@
 import pytest
-from django.contrib.auth.models import AnonymousUser, Group, User
+from django.contrib.auth.models import User, Group
 from django.http import HttpResponse
 from django.test import RequestFactory
-
 from core.decorators import staff_required
 
 
@@ -10,7 +9,6 @@ def make_view():
     @staff_required
     def view(request):
         return HttpResponse("ok")
-
     return view
 
 
@@ -18,6 +16,7 @@ def make_view():
 def test_staff_required_redirects_anonymous():
     rf = RequestFactory()
     req = rf.get("/staff/")
+    from django.contrib.auth.models import AnonymousUser
     req.user = AnonymousUser()
     resp = make_view()(req)
     assert resp.status_code == 302

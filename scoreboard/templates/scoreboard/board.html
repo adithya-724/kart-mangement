@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Live Scoreboard - KartPro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    }
+    .glow {
+      text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+    }
+    .row-glow:hover {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 50%, transparent 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-white overflow-hidden">
+  <div class="max-w-6xl mx-auto px-8 py-12">
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center space-x-3 mb-4">
+        <span class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></span>
+        <span class="text-red-500 font-bold tracking-widest uppercase text-lg">Live</span>
+      </div>
+      <h1 class="text-6xl font-black glow mb-4">
+        {{ slot.date|date:"F j, Y" }}
+      </h1>
+      <p class="text-4xl font-bold text-blue-400">{{ slot.start_time|time:"H:i" }}</p>
+    </div>
+
+    <!-- Leaderboard Container -->
+    <div class="bg-slate-900/50 backdrop-blur-sm rounded-3xl border border-slate-700/50 overflow-hidden shadow-2xl">
+      <div hx-get="{% url 'scoreboard:leaderboard' slot.pk %}" hx-trigger="load, every 3s" hx-swap="innerHTML">
+        <div class="p-12 text-center text-slate-400">
+          <svg class="w-16 h-16 mx-auto mb-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <p class="text-xl">Loading leaderboard...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-8 text-center">
+      <p class="text-slate-500 text-sm">Powered by KartPro</p>
+    </div>
+  </div>
+</body>
+</html>

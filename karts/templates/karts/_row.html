@@ -1,0 +1,20 @@
+<tr id="kart-{{ k.pk }}" class="border-t">
+  <td class="p-2">{{ k.number }}</td>
+  <td class="p-2">
+    <span class="px-2 py-1 rounded text-xs
+      {% if k.status == 'available' %}bg-green-100 text-green-800
+      {% elif k.status == 'maintenance' %}bg-yellow-100 text-yellow-800
+      {% else %}bg-gray-200 text-gray-700{% endif %}">{{ k.get_status_display }}</span>
+  </td>
+  <td class="p-2">
+    {% if k.status != 'retired' %}
+    <button
+      hx-post="{% url 'karts:toggle_maintenance' k.pk %}"
+      hx-target="#kart-{{ k.pk }}" hx-swap="outerHTML"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+      class="text-sm underline">
+      {% if k.status == 'available' %}Mark maintenance{% else %}Mark available{% endif %}
+    </button>
+    {% endif %}
+  </td>
+</tr>

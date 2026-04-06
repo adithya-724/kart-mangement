@@ -1,7 +1,6 @@
 import pytest
-from django.contrib.auth.models import Group, User
 from django.urls import reverse
-
+from django.contrib.auth.models import User, Group
 from drivers.factories import DriverFactory
 
 
@@ -30,9 +29,7 @@ def test_driver_list_renders(staff_client):
 def test_driver_search_by_phone_returns_partial(staff_client):
     DriverFactory(name="Alpha", phone="9876543210")
     DriverFactory(name="Beta", phone="1234567890")
-    resp = staff_client.get(
-        reverse("drivers:search") + "?q=9876", HTTP_HX_REQUEST="true"
-    )
+    resp = staff_client.get(reverse("drivers:search") + "?q=9876", HTTP_HX_REQUEST="true")
     assert resp.status_code == 200
     assert b"Alpha" in resp.content
     assert b"Beta" not in resp.content
@@ -40,24 +37,22 @@ def test_driver_search_by_phone_returns_partial(staff_client):
 
 @pytest.mark.django_db
 def test_create_driver_valid(staff_client):
-    resp = staff_client.post(
-        reverse("drivers:create"),
-        {"name": "New", "phone": "5551234567", "waiver_signed": "on"},
-    )
+    resp = staff_client.post(reverse("drivers:create"), {
+        "name": "New", "phone": "5551234567", "waiver_signed": "on",
+    })
     assert resp.status_code == 302
     from drivers.models import Driver
-
     assert Driver.objects.filter(phone="5551234567").exists()
 
 
 @pytest.mark.django_db
 def test_create_driver_duplicate_phone_rejected(staff_client):
     DriverFactory(phone="5551234567")
-    resp = staff_client.post(
-        reverse("drivers:create"),
-        {"name": "Dup", "phone": "5551234567"},
-    )
-    assert resp.status_code == 200  # re-renders form with errors
+    resp = staff_client.post(reverse("drivers:create"), {
+        "name": "Dup", "phone": "5551234567",
+    })
+    assert resp.status_code == 200
+    assert b"already exists" in resp.content.lower() or b"unique" in resp.content.lower() or b"error" in resp.content.lower()
 
 
 @pytest.mark.django_db

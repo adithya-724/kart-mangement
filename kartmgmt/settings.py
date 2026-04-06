@@ -39,6 +39,11 @@ INSTALLED_APPS = [
     "accounts",
     "core",
     "drivers",
+    "karts",
+    "track_sessions",
+    "bookings",
+    "racing",
+    "scoreboard",
 ]
 
 MIDDLEWARE = [

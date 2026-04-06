@@ -1,0 +1,87 @@
+{% extends "core/base.html" %}
+{% block content %}
+<!-- Header -->
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-3xl font-bold text-slate-900">Kart Fleet</h1>
+    <p class="mt-1 text-slate-500">Manage your track's karts</p>
+  </div>
+  <a href="{% url 'admin:index' %}karts/kart/add/" 
+    class="inline-flex items-center px-5 py-2.5 bg-primary-600 text-white font-medium rounded-xl hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/20">
+    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+    </svg>
+    Add Kart
+  </a>
+</div>
+
+<!-- Kart Grid -->
+{% if karts %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    {% for k in karts %}
+      <div id="kart-{{ k.pk }}" 
+        class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 hover:shadow-lg transition-all duration-300">
+        
+        <!-- Kart Number Badge -->
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold
+            {% if k.status == 'available' %}bg-emerald-100 text-emerald-700{% elif k.status == 'maintenance' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+            {{ k.number }}
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium
+            {% if k.status == 'available' %}bg-emerald-100 text-emerald-700{% elif k.status == 'maintenance' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+            {{ k.get_status_display }}
+          </span>
+        </div>
+
+        <!-- Status Info -->
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold text-slate-900">Kart #{{ k.number }}</h3>
+          <p class="text-sm text-slate-500 mt-1">Added {{ k.created_at|date:"M d, Y" }}</p>
+        </div>
+
+        <!-- Actions -->
+        {% if k.status != 'retired' %}
+          <button hx-post="{% url 'karts:toggle_maintenance' k.pk %}" hx-target="#kart-{{ k.pk }}" hx-swap="outerHTML"
+            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+            class="w-full py-2.5 px-4 rounded-xl text-sm font-medium transition-colors
+            {% if k.status == 'available' %}
+              bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200
+            {% else %}
+              bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200
+            {% endif %}">
+            {% if k.status == 'available' %}
+              <span class="flex items-center justify-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                Mark Maintenance
+              </span>
+            {% else %}
+              <span class="flex items-center justify-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Mark Available
+              </span>
+            {% endif %}
+          </button>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-16">
+    <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+      </svg>
+    </div>
+    <h3 class="text-lg font-medium text-slate-900 mb-1">No karts in fleet</h3>
+    <p class="text-slate-500 mb-4">Add your first kart to get started.</p>
+    <a href="{% url 'admin:index' %}karts/kart/add/" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
+      Add First Kart
+    </a>
+  </div>
+{% endif %}
+{% endblock %}

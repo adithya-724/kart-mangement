@@ -1,0 +1,16 @@
+<tr id="booking-{{ b.pk }}" class="border-t">
+  <td class="p-2">{{ b.driver.name }}</td>
+  <td class="p-2">{{ b.amount }}</td>
+  <td class="p-2">
+    {% if b.payment_status == 'paid' %}
+      <span class="px-2 py-1 rounded bg-green-100 text-green-800 text-xs">Paid · {{ b.get_payment_method_display }}</span>
+    {% else %}
+      <form hx-post="{% url 'bookings:mark_paid' b.pk %}" hx-target="#booking-{{ b.pk }}" hx-swap="outerHTML">
+        {% csrf_token %}
+        <input name="amount" value="{{ b.amount }}" class="w-20 border p-1 rounded text-sm">
+        <select name="method" class="border p-1 rounded text-sm"><option value="cash">Cash</option><option value="card">Card</option></select>
+        <button class="text-sm px-2 py-1 bg-blue-600 text-white rounded">Mark paid</button>
+      </form>
+    {% endif %}
+  </td>
+</tr>

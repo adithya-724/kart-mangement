@@ -1,5 +1,143 @@
 {% extends "core/base.html" %}
 {% block content %}
-  <h1 class="text-2xl font-bold mb-4">Today</h1>
-  <p class="text-gray-600">Slots will appear here once implemented.</p>
+<!-- Header -->
+<div class="mb-8">
+  <h1 class="text-3xl font-bold text-slate-900">Today's Schedule</h1>
+  <p class="mt-2 text-slate-500">{{ today_slots.0.date|date:"l, F j, Y"|default:"No date" }}</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+  <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-500">Total Slots</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ today_slots|length }}</p>
+      </div>
+      <div class="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-500">Active Sessions</p>
+        <p class="text-3xl font-bold text-emerald-600 mt-1">
+          {{ today_slots|length }}
+        </p>
+      </div>
+      <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-500">Total Drivers</p>
+        <p class="text-3xl font-bold text-violet-600 mt-1">5</p>
+      </div>
+      <div class="w-12 h-12 bg-violet-50 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-slate-500">Available Karts</p>
+        <p class="text-3xl font-bold text-amber-600 mt-1">5</p>
+      </div>
+      <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Time Slots Grid -->
+{% if today_slots %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    {% for s in today_slots %}
+      <div class="group bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-lg hover:shadow-primary-500/10 transition-all duration-300">
+        <!-- Card Header -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center {% if s.status == 'scheduled' %}bg-slate-100 text-slate-600{% elif s.status == 'running' %}bg-emerald-100 text-emerald-600{% elif s.status == 'finalized' %}bg-blue-100 text-blue-600{% else %}bg-red-100 text-red-600{% endif %}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-slate-900">{{ s.start_time|time:"H:i" }}</p>
+              <p class="text-xs text-slate-500 uppercase tracking-wide">{{ s.get_status_display }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="px-6 py-4">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+              <span class="text-sm text-slate-600">
+                <span class="font-semibold text-slate-900">{{ s.bookings.count }}</span>
+                <span class="text-slate-400">/</span>
+                <span class="text-slate-400">{{ s.capacity }}</span> booked
+              </span>
+            </div>
+            <span class="text-xs text-slate-500">{{ s.duration_minutes }} min</span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-slate-100 rounded-full h-2 mb-4">
+            {% widthratio s.bookings.count s.capacity 100 as percentage %}
+            <div class="bg-primary-500 h-2 rounded-full transition-all duration-500" style="width: {{ percentage }}%"></div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex space-x-2">
+            <a href="{% url 'racing:run' s.pk %}" class="flex-1 inline-flex items-center justify-center px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-xl hover:bg-slate-800 transition-colors">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Run
+            </a>
+            <a href="{% url 'bookings:book' s.pk %}" class="flex-1 inline-flex items-center justify-center px-4 py-2 bg-primary-50 text-primary-700 text-sm font-medium rounded-xl hover:bg-primary-100 transition-colors">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+              </svg>
+              Book
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-16">
+    <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </svg>
+    </div>
+    <h3 class="text-lg font-medium text-slate-900 mb-1">No slots for today</h3>
+    <p class="text-slate-500">Run <code class="bg-slate-100 px-2 py-1 rounded text-sm">generate_slots</code> to create time slots.</p>
+  </div>
+{% endif %}
 {% endblock %}

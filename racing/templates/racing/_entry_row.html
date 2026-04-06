@@ -1,0 +1,112 @@
+<tr id="entry-{{ e.pk }}" class="hover:bg-slate-50/80 transition-colors">
+  <!-- Driver -->
+  <td class="px-6 py-4">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white font-semibold">
+        {{ e.booking.driver.name|first|upper }}
+      </div>
+      <span class="font-semibold text-slate-900">{{ e.booking.driver.name }}</span>
+    </div>
+  </td>
+
+  <!-- Kart -->
+  <td class="px-6 py-4">
+    {% if e.kart %}
+      <span class="inline-flex items-center px-3 py-1.5 bg-slate-900 text-white text-sm font-bold rounded-lg">
+        #{{ e.kart.number }}
+      </span>
+    {% else %}
+      <form hx-post="{% url 'racing:assign_kart' e.pk %}" hx-target="#entry-{{ e.pk }}" hx-swap="outerHTML" class="flex items-center space-x-2">
+        {% csrf_token %}
+        <select name="kart" class="px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none bg-white">
+          <option value="">Select...</option>
+          {% for k in available %}<option value="{{ k.pk }}">Kart #{{ k.number }}</option>{% endfor %}
+        </select>
+        <button class="px-3 py-2 bg-primary-600 text-white text-sm font-medium rounded-xl hover:bg-primary-700 transition-colors">
+          Assign
+        </button>
+      </form>
+    {% endif %}
+  </td>
+
+  <!-- Check-in -->
+  <td class="px-6 py-4">
+    {% if e.checked_in %}
+      <span class="inline-flex items-center px-3 py-1.5 bg-emerald-100 text-emerald-700 text-sm font-medium rounded-lg">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+        {{ e.checked_in_at|time:"H:i" }}
+      </span>
+    {% else %}
+      <button hx-post="{% url 'racing:checkin' e.pk %}" hx-target="#entry-{{ e.pk }}" hx-swap="outerHTML"
+        hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'
+        class="inline-flex items-center px-4 py-2 bg-slate-100 text-slate-600 text-sm font-medium rounded-xl hover:bg-slate-200 transition-colors">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+        </svg>
+        Check In
+      </button>
+    {% endif %}
+  </td>
+
+  <!-- Payment -->
+  <td class="px-6 py-4">
+    {% if e.booking.payment_status == 'paid' %}
+      <span class="inline-flex items-center px-3 py-1.5 bg-emerald-100 text-emerald-700 text-sm font-medium rounded-lg">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Paid
+      </span>
+    {% else %}
+      <form hx-post="{% url 'bookings:mark_paid' e.booking.pk %}" hx-target="#entry-{{ e.pk }}" hx-swap="outerHTML">
+        {% csrf_token %}
+        <input type="hidden" name="amount" value="{{ e.booking.amount }}">
+        <input type="hidden" name="method" value="cash">
+        <button class="inline-flex items-center px-4 py-2 bg-amber-100 text-amber-700 text-sm font-medium rounded-xl hover:bg-amber-200 transition-colors">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Mark Paid
+        </button>
+      </form>
+    {% endif %}
+  </td>
+
+  <!-- Laps -->
+  <td class="px-6 py-4">
+    {% if e.booking.slot.status != 'finalized' %}
+      <form hx-post="{% url 'racing:add_laps' e.pk %}" hx-target="#entry-{{ e.pk }}" hx-swap="outerHTML" class="flex items-center space-x-2">
+        {% csrf_token %}
+        <textarea name="laps" rows="2" placeholder="42.5" 
+          class="w-24 px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none resize-none"></textarea>
+        <button class="px-3 py-2 bg-primary-600 text-white text-sm font-medium rounded-xl hover:bg-primary-700 transition-colors">
+          Add
+        </button>
+      </form>
+    {% else %}
+      <span class="text-slate-400 text-sm">Locked</span>
+    {% endif %}
+  </td>
+
+  <!-- Best Lap -->
+  <td class="px-6 py-4">
+    {% if e.best_lap_ms %}
+      <div class="flex items-center space-x-2">
+        {% if e.position == 1 %}
+          <span class="w-6 h-6 bg-amber-400 rounded-full flex items-center justify-center text-white text-xs font-bold">1</span>
+        {% elif e.position == 2 %}
+          <span class="w-6 h-6 bg-slate-400 rounded-full flex items-center justify-center text-white text-xs font-bold">2</span>
+        {% elif e.position == 3 %}
+          <span class="w-6 h-6 bg-orange-400 rounded-full flex items-center justify-center text-white text-xs font-bold">3</span>
+        {% else %}
+          <span class="w-6 h-6 bg-slate-200 rounded-full flex items-center justify-center text-slate-600 text-xs font-medium">{{ e.position }}</span>
+        {% endif %}
+        <span class="font-mono font-semibold text-slate-900">{{ e.best_lap_ms|floatformat:0 }} <span class="text-slate-400 text-xs">ms</span></span>
+      </div>
+    {% else %}
+      <span class="text-slate-400">—</span>
+    {% endif %}
+  </td>
+</tr>

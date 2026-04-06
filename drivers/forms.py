@@ -16,3 +16,7 @@ class DriverForm(forms.ModelForm):
             "waiver_version",
             "notes",
         ]
+        widgets = {
+            "date_of_birth": forms.DateInput(attrs={"type": "date"}),
+            "waiver_signed_date": forms.DateInput(attrs={"type": "date"}),
+        }

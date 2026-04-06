@@ -1,12 +1,34 @@
 {% extends "core/base.html" %}
 {% block content %}
-<h1 class="text-2xl font-bold mb-4">Drivers</h1>
-<div class="flex gap-4 mb-4">
-  <input type="search" name="q" value="{{ q }}"
-    placeholder="Search name or phone"
-    hx-get="{% url 'drivers:search' %}" hx-trigger="keyup changed delay:200ms"
-    hx-target="#results" class="border p-2 rounded w-full max-w-md">
-  <a href="{% url 'drivers:create' %}" class="px-4 py-2 bg-blue-600 text-white rounded whitespace-nowrap">+ New Driver</a>
+<!-- Header -->
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-3xl font-bold text-slate-900">Drivers</h1>
+    <p class="mt-1 text-slate-500">Manage your track's drivers</p>
+  </div>
+  <a href="{% url 'drivers:create' %}" 
+    class="inline-flex items-center px-5 py-2.5 bg-primary-600 text-white font-medium rounded-xl hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/20">
+    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+    </svg>
+    New Driver
+  </a>
 </div>
-<div id="results">{% include "drivers/_search_results.html" %}</div>
+
+<!-- Search -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
+  <div class="relative">
+    <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+    </svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name or phone..."
+      hx-get="{% url 'drivers:search' %}" hx-trigger="keyup changed delay:300ms" hx-target="#results"
+      class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all">
+  </div>
+</div>
+
+<!-- Results -->
+<div id="results">
+  {% include "drivers/_search_results.html" %}
+</div>
 {% endblock %}
